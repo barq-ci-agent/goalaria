@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جولاريا - أخبار الكرة والفن</title>
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="جولاريا">
+<style>
+:root{--ac:#c8102e;--dk:#0f131b;--bg:#f5f6f8;--ln:#e3e6ec;--tx:#101828;--mu:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:24px}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--ln)}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.logo{font-weight:900;font-size:26px;letter-spacing:-1px}
+.logo i{display:inline-block;width:9px;height:26px;background:var(--ac);border-radius:3px;transform:skewX(-12deg);margin-inline-start:5px;vertical-align:-4px}
+.sp{flex:1}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:#eef1f5;display:grid;place-items:center;cursor:pointer}
+.ib svg{width:19px;height:19px;fill:none;stroke:#101828;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--ln);background:#fff;border-radius:999px;padding:7px 14px;font-family:inherit;font-size:13.5px;font-weight:700;color:#475467;cursor:pointer}
+.tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:12px 12px 0;display:grid;gap:12px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(16,21,31,.06);text-decoration:none;color:inherit;display:block}
+.card img{width:100%;height:190px;object-fit:cover;display:block;background:#e9ecf1}
+.card .cb{padding:12px 14px 14px}
+.cat{font-size:11.5px;font-weight:900;color:var(--ac)}
+.card h2{margin:6px 0 6px;font-size:17px;line-height:1.55}
+.card p{margin:0;font-size:13px;color:var(--mu);line-height:1.7}
+.meta{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#8a93a3}
+.meta .dot{width:3px;height:3px;border-radius:50%;background:#c3c9d4}
+.share{margin-inline-start:auto;border:0;background:#f1f3f7;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12px;font-weight:800;color:#344054;cursor:pointer}
+.empty{padding:40px 16px;text-align:center;color:var(--mu);font-size:14px}
+#inst{position:fixed;inset-inline:10px;bottom:10px;background:#fff;border:1px solid var(--ln);border-radius:18px;box-shadow:0 16px 36px rgba(16,21,31,.18);padding:10px 12px;display:none;align-items:center;gap:10px;z-index:40}
+#inst.on{display:flex}
+#inst img{width:42px;height:42px;border-radius:12px}
+#inst .t{flex:1;font-size:12.5px;color:var(--mu);line-height:1.5}
+#inst .t b{display:block;font-size:14px;color:var(--tx)}
+#inst button{border:0;border-radius:12px;padding:10px 14px;font-family:inherit;font-weight:800;font-size:13px;background:var(--ac);color:#fff;cursor:pointer}
+footer{padding:26px 16px;text-align:center;font-size:12px;color:#8a93a3}
+footer a{color:var(--ac);text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="logo">جولاريا<i></i></div>
+    <div class="sp"></div>
+    <button class="ib" id="btnInst" title="تثبيت التطبيق" aria-label="تثبيت التطبيق">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+    </button>
+    <button class="ib" id="btnReload" title="تحديث" aria-label="تحديث">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>
+    </button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main id="list"><div class="empty">جاري تحميل الأخبار…</div></main>
+<div id="inst">
+  <img src="icon-192.png" alt="">
+  <div class="t"><b>ثبّت تطبيق جولاريا</b>أخبار أسرع على شاشتك</div>
+  <button id="instGo">تثبيت</button>
+</div>
+<footer>جولاريا — <a href="https://goalaria.blogspot.com/">فتح الموقع الكامل</a></footer>
+<script>
+var FEED='https://goalaria.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=40&callback=__gf';
+var LBL={football:'كرة القدم',art:'الفن',games:'ألعاب',culture:'ثقافة'};
+var CATS=[['','الكل'],['football','كرة القدم'],['art','الفن'],['games','ألعاب'],['culture','ثقافة']];
+var all=[],cur='',deferred=null;
+
+function jsonp(url){return new Promise(function(res,rej){
+  var s=document.createElement('script');var t=setTimeout(function(){cleanup();rej(new Error('timeout'))},12000);
+  window.__gf=function(d){clearTimeout(t);cleanup();res(d)};
+  function cleanup(){delete window.__gf;if(s.parentNode)s.parentNode.removeChild(s)}
+  s.src=url;s.onerror=function(){clearTimeout(t);cleanup();rej(new Error('net'))};
+  document.head.appendChild(s);});}
+
+function img(e){var m=e.media$thumbnail;if(m&&m.url)return m.url.replace(/\/s72-c\//,'/s640/').replace(/=s72-c/,'=s640');return 'icon-192.png';}
+function cat(e){var l=e.category||[];for(var i=0;i<l.length;i++){if(LBL[l[i].term])return{ar:LBL[l[i].term],raw:l[i].term}}return{ar:'أخبار',raw:''}}
+function body(e){var c=e.content?e.content.$t:(e.summary?e.summary.$t:'');var d=document.createElement('div');d.innerHTML=c;
+  var im=d.querySelector('img');var p=d.querySelector('p');var txt=(p?p.textContent:d.textContent||'').trim();
+  return{text:txt.slice(0,150),img:im?im.src:img(e)};}
+function when(s){var d=new Date(s);var df=(Date.now()-d)/60000;if(df<60)return Math.max(1,Math.round(df))+' دقيقة';if(df<1440)return Math.round(df/60)+' ساعة';return Math.round(df/1440)+' يوم';}
+
+function render(){
+  var list=document.getElementById('list');
+  var items=all.filter(function(p){return !cur||p.cat.raw===cur});
+  if(!items.length){list.innerHTML='<div class="empty">مفيش أخبار في القسم ده لسه.</div>';return;}
+  list.innerHTML=items.map(function(p,i){
+    return '<a class="card" href="'+p.url+'" target="_blank" rel="noopener">'+
+      (p.img?'<img src="'+p.img+'" alt="" loading="lazy">':'')+
+      '<div class="cb"><div class="cat">'+p.cat.ar+'</div><h2>'+p.title+'</h2>'+
+      (p.excerpt?'<p>'+p.excerpt+'</p>':'')+
+      '<div class="meta"><span>'+when(p.date)+'</span><span class="dot"></span><span>'+p.read+' دقائق قراءة</span>'+
+      '<button class="share" data-i="'+i+'" type="button">مشاركة</button></div></div></a>';
+  }).join('');
+  Array.prototype.forEach.call(list.querySelectorAll('.share'),function(b){
+    b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var p=items[+b.dataset.i];
+      if(navigator.share){navigator.share({title:p.title,url:p.url}).catch(function(){})}
+      else{navigator.clipboard&&navigator.clipboard.writeText(p.url);b.textContent='اتنسخ';setTimeout(function(){b.textContent='مشاركة'},1500)}};});
+}
+
+function load(){
+  jsonp(FEED).then(function(d){
+    var es=(d.feed&&d.feed.entry)||[];
+    all=es.map(function(e){var b=body(e);var words=(b.text||'').split(/\s+/).length;
+      return{title:e.title.$t,url:(e.link.filter(function(l){return l.rel==='alternate'})[0]||{}).href||'https://goalaria.blogspot.com/',
+        date:e.published.$t,cat:cat(e),excerpt:b.text,img:b.img,read:Math.max(2,Math.round(words/200)+4)};});
+    try{localStorage.setItem('gfeed',JSON.stringify(all))}catch(err){}
+    render();
+  }).catch(function(){
+    try{var c=JSON.parse(localStorage.getItem('gfeed')||'[]');if(c.length){all=c;render();return}}catch(e){}
+    document.getElementById('list').innerHTML='<div class="empty">مش قادر أجيب الأخبار دلوقتي. جرّب تاني بعد شوية.</div>';
+  });
+}
+
+document.getElementById('tabs').innerHTML=CATS.map(function(c){return '<button class="tab'+(c[0]===''?' on':'')+'" data-c="'+c[0]+'" type="button">'+c[1]+'</button>'}).join('');
+document.getElementById('tabs').onclick=function(e){var b=e.target.closest('.tab');if(!b)return;
+  cur=b.dataset.c;Array.prototype.forEach.call(this.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x===b)});render();};
+document.getElementById('btnReload').onclick=function(){document.getElementById('list').innerHTML='<div class="empty">جاري التحديث…</div>';load();};
+
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;document.getElementById('inst').classList.add('on');});
+document.getElementById('instGo').onclick=function(){if(deferred){deferred.prompt();deferred=null;document.getElementById('inst').classList.remove('on');}};
+document.getElementById('btnInst').onclick=function(){
+  if(deferred){deferred.prompt();deferred=null;document.getElementById('inst').classList.remove('on');return;}
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(ios?'من زر المشاركة تحت: اختار "إضافة إلى الشاشة الرئيسية".':'من قائمة المتصفح (⋮): اختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".');};
+
+load();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
+</body>
+</html>
